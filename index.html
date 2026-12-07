@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="description" content="مترجم فوري ومجاني من اللغة العربية إلى الكردية (السورانية والكرمانجية) يعمل مباشرة عبر الإنترنت">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="مترجم كردي">
+    
+    <!-- PWA Web App Manifest via Data URI -->
+    <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D9%85%D8%AA%D8%B1%D8%AC%D9%85%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9%20-%20%D8%A7%D9%84%D9%83%D8%B1%D8%AF%D9%8A%D8%A9%22%2C%22short_name%22%3A%22%D9%85%D8%AA%D8%B1%D8%AC%D9%85%20%D9%83%D8%B1%D8%AF%D9%8A%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%230f766e%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%230f766e%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2766%27%20font-size%3D%2752%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%3E%D9%83%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D'>
+    <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>ك</text></svg>">
+
+    <title>مترجم العربية - الكردية (سوراني / كرمانجي)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cairo & Noto Sans Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Noto Sans Arabic', 'system-ui', 'sans-serif'],
+                        kurdish: ['Noto Sans Arabic', 'Cairo', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-teal-600 selection:text-white">
+
+    <!-- Header & Status Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 flex items-center justify-center text-white shadow-md shadow-teal-600/20 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">مترجم العربية - الكردية</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">ترجمة فورية دقيقة للسورانية والكرمانجية</p>
+                </div>
+            </div>
+
+            <!-- Online / Offline Status Badge -->
+            <div id="networkStatusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-colors duration-300">
+                <span id="networkStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="networkStatusText">متصل بالإنترنت</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5">
+
+        <!-- Dismissible Error / Notification Banner -->
+        <div id="alertBanner" class="hidden rounded-2xl p-4 border shadow-sm transition-all duration-200 flex items-start justify-between gap-3" role="alert">
+            <div class="flex items-start gap-3">
+                <svg id="alertIcon" class="w-5 h-5 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <div class="text-sm font-medium leading-relaxed" id="alertMessage"></div>
+            </div>
+            <button type="button" id="closeAlertBtn" class="p-1 rounded-lg hover:bg-black/5 transition-colors shrink-0" aria-label="إغلاق التنبيه">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Translation Cards Container -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+
+            <!-- Input Card (Arabic Source) -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm flex flex-col overflow-hidden focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/15 transition-all">
+                <!-- Card Top Toolbar -->
+                <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                        <span class="text-sm font-bold text-slate-700">اللغة العربية (النص الأصلي)</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <!-- Paste Button -->
+                        <button type="button" id="pasteBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 active:bg-slate-200 border border-slate-200 rounded-lg transition-colors">
+                            <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            <span>لصق</span>
+                        </button>
+
+                        <!-- Clear Button -->
+                        <button type="button" id="clearBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-white hover:bg-rose-50 active:bg-rose-100 border border-slate-200 rounded-lg transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            <span>مسح</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Arabic Textarea -->
+                <div class="relative flex-1 flex flex-col">
+                    <textarea
+                        id="sourceText"
+                        dir="rtl"
+                        maxlength="5000"
+                        rows="6"
+                        placeholder="اكتب أو الصق النص العربي هنا..."
+                        class="w-full flex-1 p-4 sm:p-5 text-base sm:text-lg text-slate-800 placeholder-slate-400 bg-transparent resize-none focus:outline-none leading-relaxed"
+                    ></textarea>
+                </div>
+
+                <!-- Input Card Footer: Character Counter & Shortcut Hint -->
+                <div class="px-4 py-2.5 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span class="hidden sm:inline">اضغط <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-mono">Ctrl + Enter</kbd> للترجمة السريعة</span>
+                    <span class="sm:hidden">جاهز للكتابة أو اللصق</span>
+                    <span id="charCounter" class="font-semibold text-slate-600 tabular-nums">0 / 5000 حرف</span>
+                </div>
+            </section>
+
+            <!-- Output Card (Kurdish Translation) -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm flex flex-col overflow-hidden">
+                <!-- Card Top Toolbar -->
+                <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        <span id="targetLanguageLabel" class="text-sm font-bold text-slate-700">اللغة الكردية (السورانية - ckb)</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <!-- Read Aloud / Speak Button (Optional utility when supported) -->
+                        <button type="button" id="speakBtn" title="استماع للنطق" class="hidden inline-flex items-center justify-center p-1.5 text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors" aria-label="استماع للنص المترجم">
+                            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                            </svg>
+                        </button>
+
+                        <!-- Copy Button -->
+                        <button type="button" id="copyBtn" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 active:bg-teal-200 disabled:opacity-45 disabled:pointer-events-none border border-teal-200 rounded-lg transition-all duration-200">
+                            <svg id="copyIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <span id="copyBtnText">نسخ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kurdish Output Container -->
+                <div class="relative flex-1 flex flex-col min-h-[175px] sm:min-h-[210px]">
+                    <div
+                        id="outputContainer"
+                        dir="rtl"
+                        class="w-full flex-1 p-4 sm:p-5 text-base sm:text-lg font-kurdish leading-relaxed break-words whitespace-pre-wrap select-all"
+                    >
+                        <span id="outputPlaceholder" class="text-slate-400 select-none">ستظهر الترجمة الكردية هنا فوراً...</span>
+                        <span id="outputText" class="text-slate-900 font-medium hidden"></span>
+                    </div>
+
+                    <!-- Loading Overlay -->
+                    <div id="loadingOverlay" class="hidden absolute inset-0 bg-white/85 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2.5 z-10">
+                        <svg class="w-8 h-8 text-teal-600 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span class="text-sm font-bold text-teal-800">جارٍ الترجمة...</span>
+                    </div>
+                </div>
+
+                <!-- Output Card Footer -->
+                <div class="px-4 py-2.5 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span id="directionIndicator">اتجاه النص: من اليمين لليسار (أبجدية عربية/كردية)</span>
+                    <span id="engineBadge" class="text-[11px] text-slate-400">متصل بالخدمة السحابية</span>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Controls Bar: Dialect Selector & Primary Action Button -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            
+            <!-- Dialect Segmented Control -->
+            <div class="flex flex-col gap-1.5 flex-1">
+                <label class="text-xs font-bold text-slate-500">اختر اللهجة الكردية المطلوبة:</label>
+                <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200/80" role="group" aria-label="اختيار اللهجة الكردية">
+                    <button
+                        type="button"
+                        id="dialectSoraniBtn"
+                        data-dialect="ckb"
+                        class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 bg-white text-teal-700 shadow-sm border border-slate-200/60 flex items-center justify-center gap-1.5"
+                    >
+                        <span>الكردية السورانية</span>
+                        <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-teal-50 text-teal-700">ckb</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="dialectKurmanjiBtn"
+                        data-dialect="kmr"
+                        class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5"
+                    >
+                        <span>الكردية الكرمانجية</span>
+                        <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">kmr</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Primary Translate Button -->
+            <div class="flex flex-col justify-end sm:w-56">
+                <button
+                    type="button"
+                    id="translateBtn"
+                    class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-l from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.99] disabled:opacity-60 disabled:pointer-events-none text-white font-bold text-base shadow-md shadow-teal-600/20 transition-all duration-200 flex items-center justify-center gap-2.5"
+                >
+                    <svg id="translateBtnIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+                    </svg>
+                    <svg id="translateBtnSpinner" class="w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span id="translateBtnText">ترجم الآن</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Recent Translations History Section -->
+        <section id="historySection" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden hidden">
+            <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <h2 class="text-sm font-bold text-slate-700">آخر الترجمات المحفوظة</h2>
+                </div>
+                <button type="button" id="clearHistoryBtn" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline">
+                    مسح السجل
+                </button>
+            </div>
+            <div id="historyList" class="divide-y divide-slate-100">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-slate-400">
+        يدعم الترجمة الفورية بين العربية والكردية (السورانية ckb والكرمانجية kmr) • يعمل على الجوال والكمبيوتر
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        (function () {
+            'use strict';
+
+            // Application State
+            const state = {
+                dialect: 'ckb', // 'ckb' (Sorani) or 'kmr' (Kurmanji)
+                isTranslating: false,
+                lastTranslatedText: '',
+                history: []
+            };
+
+            const STORAGE_KEY = 'ar_ku_translator_history_v1';
+            const MAX_HISTORY = 5;
+
+            // DOM Elements
+            const els = {
+                networkStatusBadge: document.getElementById('networkStatusBadge'),
+                networkStatusDot: document.getElementById('networkStatusDot'),
+                networkStatusText: document.getElementById('networkStatusText'),
+                alertBanner: document.getElementById('alertBanner'),
+                alertMessage: document.getElementById('alertMessage'),
+                closeAlertBtn: document.getElementById('closeAlertBtn'),
+                sourceText: document.getElementById('sourceText'),
+                charCounter: document.getElementById('charCounter'),
+                pasteBtn: document.getElementById('pasteBtn'),
+                clearBtn: document.getElementById('clearBtn'),
+                dialectSoraniBtn: document.getElementById('dialectSoraniBtn'),
+                dialectKurmanjiBtn: document.getElementById('dialectKurmanjiBtn'),
+                targetLanguageLabel: document.getElementById('targetLanguageLabel'),
+                directionIndicator: document.getElementById('directionIndicator'),
+                outputContainer: document.getElementById('outputContainer'),
+                outputPlaceholder: document.getElementById('outputPlaceholder'),
+                outputText: document.getElementById('outputText'),
+                loadingOverlay: document.getElementById('loadingOverlay'),
+                engineBadge: document.getElementById('engineBadge'),
+                copyBtn: document.getElementById('copyBtn'),
+                copyBtnText: document.getElementById('copyBtnText'),
+                copyIcon: document.getElementById('copyIcon'),
+                speakBtn: document.getElementById('speakBtn'),
+                translateBtn: document.getElementById('translateBtn'),
+                translateBtnIcon: document.getElementById('translateBtnIcon'),
+                translateBtnSpinner: document.getElementById('translateBtnSpinner'),
+                translateBtnText: document.getElementById('translateBtnText'),
+                historySection: document.getElementById('historySection'),
+                historyList: document.getElementById('historyList'),
+                clearHistoryBtn: document.getElementById('clearHistoryBtn')
+            };
+
+            // Initialize Application
+            function init() {
+                updateNetworkStatus();
+                loadHistory();
+                bindEvents();
+                updateCharCounter();
+            }
+
+            // Network Online / Offline Detection
+            function updateNetworkStatus() {
+                const isOnline = navigator.onLine;
+                if (isOnline) {
+                    els.networkStatusBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-colors duration-300';
+                    els.networkStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                    els.networkStatusText.textContent = 'متصل بالإنترنت';
+                    hideAlert();
+                } else {
+                    els.networkStatusBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 transition-colors duration-300';
+                    els.networkStatusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                    els.networkStatusText.textContent = 'غير متصل بالإنترنت';
+                    showAlert('لا يوجد اتصال بالإنترنت حالياً. يرجى التحقق من الشبكة لتتمكن من الترجمة.', 'error');
+                }
+            }
+
+            // Dismissible Alert Helper
+            function showAlert(message, type = 'error') {
+                els.alertMessage.textContent = message;
+                els.alertBanner.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
+                
+                if (type === 'warning') {
+                    els.alertBanner.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+                } else {
+                    els.alertBanner.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+                }
+            }
+
+            function hideAlert() {
+                els.alertBanner.classList.add('hidden');
+            }
+
+            // Character Counter Update
+            function updateCharCounter() {
+                const len = els.sourceText.value.length;
+                els.charCounter.textContent = `${len} / 5000 حرف`;
+                if (len >= 4800) {
+                    els.charCounter.classList.add('text-amber-600');
+                } else {
+                    els.charCounter.classList.remove('text-amber-600');
+                }
+            }
+
+            // Switch Kurdish Dialect (Sorani vs Kurmanji)
+            function setDialect(newDialect) {
+                state.dialect = newDialect;
+
+                const activeClasses = ['bg-white', 'text-teal-700', 'shadow-sm', 'border', 'border-slate-200/60'];
+                const inactiveClasses = ['text-slate-600', 'hover:text-slate-900'];
+
+                if (newDialect === 'ckb') {
+                    // Sorani (RTL, Arabic-based Kurdish script)
+                    els.dialectSoraniBtn.classList.add(...activeClasses);
+                    els.dialectSoraniBtn.classList.remove(...inactiveClasses);
+                    els.dialectSoraniBtn.querySelector('span:last-child').className = 'text-[11px] font-mono px-1.5 py-0.5 rounded bg-teal-50 text-teal-700';
+
+                    els.dialectKurmanjiBtn.classList.remove(...activeClasses);
+                    els.dialectKurmanjiBtn.classList.add(...inactiveClasses);
+                    els.dialectKurmanjiBtn.querySelector('span:last-child').className = 'text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600';
+
+                    els.targetLanguageLabel.textContent = 'اللغة الكردية (السورانية - ckb)';
+                    els.outputContainer.setAttribute('dir', 'rtl');
+                    els.directionIndicator.textContent = 'اتجاه النص: من اليمين لليسار (أبجدية عربية/كردية)';
+                } else {
+                    // Kurmanji (LTR, Latin-based Hawar alphabet)
+                    els.dialectKurmanjiBtn.classList.add(...activeClasses);
+                    els.dialectKurmanjiBtn.classList.remove(...inactiveClasses);
+                    els.dialectKurmanjiBtn.querySelector('span:last-child').className = 'text-[11px] font-mono px-1.5 py-0.5 rounded bg-teal-50 text-teal-700';
+
+                    els.dialectSoraniBtn.classList.remove(...activeClasses);
+                    els.dialectSoraniBtn.classList.add(...inactiveClasses);
+                    els.dialectSoraniBtn.querySelector('span:last-child').className = 'text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600';
+
+                    els.targetLanguageLabel.textContent = 'اللغة الكردية (الكرمانجية - kmr)';
+                    els.outputContainer.setAttribute('dir', 'ltr');
+                    els.directionIndicator.textContent = 'اتجاه النص: من اليسار لليمين (أبجدية لاتينية كردية)';
+                }
+
+                // Automatically re-translate if there is already source text
+                if (els.sourceText.value.trim().length > 0 && !state.isTranslating) {
+                    performTranslation();
+                }
+            }
+
+            // Toggle Loading State
+            function setLoading(isLoading) {
+                state.isTranslating = isLoading;
+                els.translateBtn.disabled = isLoading;
+
+                if (isLoading) {
+                    els.loadingOverlay.classList.remove('hidden');
+                    els.translateBtnIcon.classList.add('hidden');
+                    els.translateBtnSpinner.classList.remove('hidden');
+                    els.translateBtnText.textContent = 'جارٍ الترجمة...';
+                } else {
+                    els.loadingOverlay.classList.add('hidden');
+                    els.translateBtnIcon.classList.remove('hidden');
+                    els.translateBtnSpinner.classList.add('hidden');
+                    els.translateBtnText.textContent = 'ترجم الآن';
+                }
+            }
+
+            // Primary Online Translation Engine (Google Translate GTX Endpoint)
+            async function translateWithPrimaryEngine(text, dialect) {
+                // Google Translate uses 'ckb' for Central Kurdish (Sorani) and 'ku' for Northern Kurdish (Kurmanji)
+                const targetLang = dialect === 'ckb' ? 'ckb' : 'ku';
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    if (!Array.isArray(data) || !Array.isArray(data[0])) {
+                        throw new Error('Unexpected response structure from primary engine');
+                    }
+
+                    const translated = data[0]
+                        .map(segment => (Array.isArray(segment) && segment[0] ? segment[0] : ''))
+                        .join('');
+
+                    if (!translated.trim()) {
+                        throw new Error('Empty translation returned');
+                    }
+
+                    return { text: translated, engine: 'المحرك الأساسي (فوري)' };
+                } catch (err) {
+                    clearTimeout(timeoutId);
+                    throw err;
+                }
+            }
+
+            // Secondary Fallback Translation Engine (MyMemory Free API)
+            async function translateWithFallbackEngine(text, dialect) {
+                const targetLang = dialect === 'ckb' ? 'ckb' : 'kmr';
+                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=ar|${targetLang}`;
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) {
+                        throw new Error(`Fallback HTTP error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    if (data && data.responseData && typeof data.responseData.translatedText === 'string') {
+                        const translated = data.responseData.translatedText.trim();
+                        if (translated && !translated.startsWith('MYMEMORY WARNING')) {
+                            return { text: translated, engine: 'المحرك الاحتياطي' };
+                        }
+                    }
+                    throw new Error('Invalid fallback response');
+                } catch (err) {
+                    clearTimeout(timeoutId);
+                    throw err;
+                }
+            }
+
+            // Main Translation Orchestrator
+            async function performTranslation() {
+                const rawText = els.sourceText.value.trim();
+
+                if (!rawText) {
+                    showAlert('يرجى كتابة أو لصق النص العربي أولاً قبل الضغط على زر الترجمة.', 'warning');
+                    els.sourceText.focus();
+                    return;
+                }
+
+                if (!navigator.onLine) {
+                    showAlert('تعذر الاتصال بالإنترنت أو بخدمة الترجمة. تحقق من اتصالك وحاول مرة أخرى.', 'error');
+                    return;
+                }
+
+                hideAlert();
+                setLoading(true);
+
+                try {
+                    let result;
+                    try {
+                        result = await translateWithPrimaryEngine(rawText, state.dialect);
+                    } catch (primaryError) {
+                        // Automatically fall back to MyMemory API if primary fails
+                        result = await translateWithFallbackEngine(rawText, state.dialect);
+                    }
+
+                    displayResult(result.text, result.engine);
+                    saveToHistory(rawText, result.text, state.dialect);
+                } catch (finalError) {
+                    showAlert('تعذر الاتصال بالإنترنت أو بخدمة الترجمة. تحقق من اتصالك وحاول مرة أخرى.', 'error');
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            // Render Translated Result
+            function displayResult(translatedText, engineLabel) {
+                state.lastTranslatedText = translatedText;
+                els.outputPlaceholder.classList.add('hidden');
+                els.outputText.textContent = translatedText;
+                els.outputText.classList.remove('hidden');
+                els.engineBadge.textContent = engineLabel || 'مترجم عبر الإنترنت';
+                els.copyBtn.disabled = false;
+
+                if ('speechSynthesis' in window) {
+                    els.speakBtn.classList.remove('hidden');
+                }
+            }
+
+            // Copy Text to Clipboard with Fallback & Instant Feedback
+            async function copyResultToClipboard(textToCopy = state.lastTranslatedText, triggerBtn = els.copyBtn, labelEl = els.copyBtnText) {
+                if (!textToCopy) return;
+
+                let copied = false;
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(textToCopy);
+                        copied = true;
+                    }
+                } catch (e) {
+                    copied = false;
+                }
+
+                if (!copied) {
+                    // Fallback using hidden textarea + execCommand
+                    const tempTextarea = document.createElement('textarea');
+                    tempTextarea.value = textToCopy;
+                    tempTextarea.style.position = 'fixed';
+                    tempTextarea.style.left = '-9999px';
+                    tempTextarea.style.top = '0';
+                    document.body.appendChild(tempTextarea);
+                    tempTextarea.focus();
+                    tempTextarea.select();
+                    try {
+                        copied = document.execCommand('copy');
+                    } catch (err) {
+                        copied = false;
+                    }
+                    document.body.removeChild(tempTextarea);
+                }
+
+                if (copied && labelEl) {
+                    const originalText = labelEl.textContent;
+                    labelEl.textContent = 'تم النسخ ✓';
+                    if (triggerBtn === els.copyBtn) {
+                        els.copyBtn.classList.remove('bg-teal-50', 'text-teal-700', 'border-teal-200');
+                        els.copyBtn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+                    }
+
+                    setTimeout(() => {
+                        labelEl.textContent = originalText;
+                        if (triggerBtn === els.copyBtn) {
+                            els.copyBtn.classList.add('bg-teal-50', 'text-teal-700', 'border-teal-200');
+                            els.copyBtn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+                        }
+                    }, 2000);
+                }
+            }
+
+            // Paste from Clipboard
+            async function handlePaste() {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.readText) {
+                        const clipText = await navigator.clipboard.readText();
+                        if (clipText) {
+                            els.sourceText.value = clipText.slice(0, 5000);
+                            updateCharCounter();
+                            hideAlert();
+                            els.sourceText.focus();
+                            return;
+                        }
+                    }
+                    showAlert('يرجى استخدام اللصق المباشر داخل مربع النص (Ctrl+V أو الضغط المطول).', 'warning');
+                    els.sourceText.focus();
+                } catch (err) {
+                    showAlert('المتصفح يتطلب إذن اللصق؛ اضغط مطولاً داخل مربع النص واختر "لصق".', 'warning');
+                    els.sourceText.focus();
+                }
+            }
+
+            // Clear All Fields
+            function handleClear() {
+                els.sourceText.value = '';
+                state.lastTranslatedText = '';
+                els.outputText.textContent = '';
+                els.outputText.classList.add('hidden');
+                els.outputPlaceholder.classList.remove('hidden');
+                els.copyBtn.disabled = true;
+                els.speakBtn.classList.add('hidden');
+                updateCharCounter();
+                hideAlert();
+                els.sourceText.focus();
+            }
+
+            // Speak Translated Text (if browser supports speechSynthesis)
+            function handleSpeak() {
+                if (!state.lastTranslatedText || !('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(state.lastTranslatedText);
+                utterance.lang = state.dialect === 'ckb' ? 'ckb' : 'ku';
+                utterance.rate = 0.95;
+                window.speechSynthesis.speak(utterance);
+            }
+
+            // History Management (localStorage)
+            function loadHistory() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        state.history = JSON.parse(saved);
+                    }
+                } catch (e) {
+                    state.history = [];
+                }
+                renderHistory();
+            }
+
+            function saveToHistory(source, target, dialect) {
+                // Avoid duplicate consecutive entries
+                const filtered = state.history.filter(
+                    item => !(item.source === source && item.dialect === dialect)
+                );
+
+                filtered.unshift({
+                    id: Date.now(),
+                    source,
+                    target,
+                    dialect
+                });
+
+                state.history = filtered.slice(0, MAX_HISTORY);
+
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+                } catch (e) {
+                    // Ignore storage quota errors
+                }
+                renderHistory();
+            }
+
+            function clearHistory() {
+                state.history = [];
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (e) {
+                    // Ignore
+                }
+                renderHistory();
+            }
+
+            function renderHistory() {
+                if (!state.history || state.history.length === 0) {
+                    els.historySection.classList.add('hidden');
+                    return;
+                }
+
+                els.historySection.classList.remove('hidden');
+                els.historyList.innerHTML = '';
+
+                state.history.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3.5 sm:px-4 hover:bg-slate-50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+
+                    const textWrapper = document.createElement('div');
+                    textWrapper.className = 'flex-1 min-w-0 cursor-pointer';
+                    textWrapper.title = 'انقر لاستعادة هذه الترجمة';
+                    textWrapper.addEventListener('click', () => {
+                        els.sourceText.value = item.source;
+                        updateCharCounter();
+                        if (state.dialect !== item.dialect) {
+                            state.dialect = item.dialect;
+                            // Update UI dialect styling without triggering extra API call
+                            const isSorani = item.dialect === 'ckb';
+                            els.outputContainer.setAttribute('dir', isSorani ? 'rtl' : 'ltr');
+                            els.targetLanguageLabel.textContent = isSorani
+                                ? 'اللغة الكردية (السورانية - ckb)'
+                                : 'اللغة الكردية (الكرمانجية - kmr)';
+                        }
+                        displayResult(item.target, 'مستعادة من السجل');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+
+                    const badgeText = item.dialect === 'ckb' ? 'سوراني' : 'كرمانجي';
+                    const targetDir = item.dialect === 'ckb' ? 'rtl' : 'ltr';
+
+                    textWrapper.innerHTML = `
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${badgeText}</span>
+                            <p class="text-xs text-slate-500 truncate">${escapeHtml(item.source)}</p>
+                        </div>
+                        <p dir="${targetDir}" class="text-sm font-semibold text-slate-800 font-kurdish truncate">${escapeHtml(item.target)}</p>
+                    `;
+
+                    const copyItemBtn = document.createElement('button');
+                    copyItemBtn.type = 'button';
+                    copyItemBtn.className = 'self-end sm:self-center shrink-0 px-2.5 py-1 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200/70 transition-colors';
+                    copyItemBtn.textContent = 'نسخ';
+                    copyItemBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        copyResultToClipboard(item.target, copyItemBtn, copyItemBtn);
+                    });
+
+                    row.appendChild(textWrapper);
+                    row.appendChild(copyItemBtn);
+                    els.historyList.appendChild(row);
+                });
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // Bind UI Event Listeners
+            function bindEvents() {
+                window.addEventListener('online', updateNetworkStatus);
+                window.addEventListener('offline', updateNetworkStatus);
+
+                els.closeAlertBtn.addEventListener('click', hideAlert);
+
+                els.sourceText.addEventListener('input', () => {
+                    updateCharCounter();
+                    if (els.sourceText.value.trim().length > 0) {
+                        hideAlert();
+                    }
+                });
+
+                // Keyboard shortcut: Ctrl+Enter or Cmd+Enter to translate
+                els.sourceText.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        performTranslation();
+                    }
+                });
+
+                els.pasteBtn.addEventListener('click', handlePaste);
+                els.clearBtn.addEventListener('click', handleClear);
+
+                els.dialectSoraniBtn.addEventListener('click', () => setDialect('ckb'));
+                els.dialectKurmanjiBtn.addEventListener('click', () => setDialect('kmr'));
+
+                els.translateBtn.addEventListener('click', performTranslation);
+
+                els.copyBtn.addEventListener('click', () => {
+                    copyResultToClipboard(state.lastTranslatedText, els.copyBtn, els.copyBtnText);
+                });
+
+                els.speakBtn.addEventListener('click', handleSpeak);
+                els.clearHistoryBtn.addEventListener('click', clearHistory);
+            }
+
+            // Start App when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
